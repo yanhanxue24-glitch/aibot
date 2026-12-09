@@ -182,9 +182,6 @@
   <label class="btn pill">불러오기<input type="file" id="fileLoad" accept=".json,.aibot" style="display:none"></label>
   <select class="pill" id="exSel">
     <option value="">예제 불러오기</option>
-    <optgroup label="1차시: 로봇팔과 첫 만남">
-      <option value="l1t">고개 돌리기 (1번 허리)</option>
-    </optgroup>
     <optgroup label="2차시: 내 손을 따라 하는 로봇">
       <option value="l2a">내 손 모양 읽기</option>
       <option value="l2b">손 모양으로 그리퍼 조종하기 (틀)</option>
@@ -3888,19 +3885,16 @@ async function boot() {
   $('zIn').onclick = () => ws.zoomCenter(1);
   $('zOut').onclick = () => ws.zoomCenter(-1);
   $('zFit').onclick = () => { ws.zoomToFit(); if (ws.getScale() > 1.1) ws.setScale(1.1); };
-  // 자동 저장 (같은 컴퓨터에서 다시 열면 이어서)
   ws.addChangeListener(e => {
     if (e.isUiEvent) return;
     colorUse = ws.getAllBlocks(false).some(b => /^cam_color/.test(b.type));
-    try { localStorage.setItem('aibot_ws', JSON.stringify(Blockly.serialization.workspaces.save(ws))); localStorage.setItem('aibot_team', $('team').value); } catch (err) {}
+    // 코드는 자동으로 기억하지 않음: 열 때마다 시작 블록만 (이어 하려면 [저장하기]·[불러오기])
   });
   $('team').addEventListener('change', () => localStorage.setItem('aibot_team', $('team').value));
   if (localStorage.getItem('aibot_mirror') === '0') { $('mirrorChk').checked = false; $('camWrap').classList.remove('mirror'); }
-  try {
-    const saved = localStorage.getItem('aibot_ws');
-    if (saved && JSON.parse(saved).blocks) { Blockly.serialization.workspaces.load(JSON.parse(saved), ws); $('team').value = localStorage.getItem('aibot_team') || ''; }
-    else loadXml(EX.l1s);
-  } catch (err) { loadXml(EX.l1s); }
+  try { localStorage.removeItem('aibot_ws'); } catch (err) {}
+  loadXml(EX.l1s);
+
   say('안녕! 나는 AIBot이야.\n같이 움직여 볼까?', true);
 }
 // 왼쪽 메뉴 접기/펴기 (상태는 이 컴퓨터에 기억)
