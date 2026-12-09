@@ -183,7 +183,7 @@
   <select class="pill" id="exSel">
     <option value="">예제 불러오기</option>
     <optgroup label="1차시: 로봇팔과 첫 만남">
-      <option value="l1a">인사하는 로봇</option>
+      <option value="l1t">고개 돌리기 (1번 허리)</option>
     </optgroup>
     <optgroup label="2차시: 내 손을 따라 하는 로봇">
       <option value="l2a">내 손 모양 읽기</option>
@@ -3775,6 +3775,15 @@ const N = (n) => `<shadow type="math_number"><field name="NUM">${n}</field></sha
 const T = (t) => `<shadow type="text"><field name="TEXT">${t}</field></shadow>`;
 const EX = {};
 // 1차시: 인사하는 로봇
+EX.l1t = `<xml>
+  <block type="when_start" x="30" y="30"><next>
+  <block type="aibot_single"><field name="M">1</field><value name="A">${N(60)}</value><next>
+  <block type="flow_wait"><value name="SEC">${N(1)}</value><next>
+  <block type="aibot_single"><field name="M">1</field><value name="A">${N(120)}</value><next>
+  <block type="flow_wait"><value name="SEC">${N(1)}</value><next>
+  <block type="aibot_single"><field name="M">1</field><value name="A">${N(90)}</value>
+  </block></next></block></next></block></next></block></next></block></next></block></xml>`;
+EX.l1s = `<xml><block type="when_start" x="30" y="30"></block></xml>`;
 EX.l1a = `<xml>
   <block type="when_start" x="30" y="30"><next>
   <block type="aibot_speed"><field name="S">3</field><next>
@@ -3890,8 +3899,8 @@ async function boot() {
   try {
     const saved = localStorage.getItem('aibot_ws');
     if (saved && JSON.parse(saved).blocks) { Blockly.serialization.workspaces.load(JSON.parse(saved), ws); $('team').value = localStorage.getItem('aibot_team') || ''; }
-    else loadXml(EX.l1a);
-  } catch (err) { loadXml(EX.l1a); }
+    else loadXml(EX.l1s);
+  } catch (err) { loadXml(EX.l1s); }
   say('안녕! 나는 AIBot이야.\n같이 움직여 볼까?', true);
 }
 // 왼쪽 메뉴 접기/펴기 (상태는 이 컴퓨터에 기억)
