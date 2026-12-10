@@ -259,7 +259,7 @@
       <div id="camWrap" class="mirror">
         <video id="camVideo" muted playsinline></video>
         <canvas id="camOver" width="320" height="240"></canvas>
-        <div id="camOff"><svg viewBox="0 0 48 48"><rect x="6" y="13" width="36" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="26" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 13l3-5h8l3 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span id="camMsg">카메라가 꺼져 있어요<br>[손 인식 시작하기] 블록을 쓰면 저절로 켜져요</span></div>
+        <div id="camOff"><svg viewBox="0 0 48 48"><rect x="6" y="13" width="36" height="26" rx="7" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="26" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M17 13l3-5h8l3 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg><span id="camMsg">카메라가 꺼져 있어요<br>아래 [켜기]를 누르면 카메라와 손 인식이 켜져요</span></div>
       </div>
       <div class="camRow"><select id="camSel"><option value="">카메라 고르기</option></select><button id="camBtn">켜기</button></div>
       <div class="camRow"><label class="tog"><input type="checkbox" id="mirrorChk" checked> 거울처럼 보기 (좌우 뒤집기)</label></div>
@@ -3451,11 +3451,11 @@ async function camStart() {
 }
 function camStop() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
-  CAM.stream = null; camVideo.srcObject = null; CAM.color = '없음'; CAM.face = null; CAM.hands = []; CAM.tmTop = ''; CAM.tmProbs = {};
+  CAM.stream = null; CAM.handOn = false; camVideo.srcObject = null; CAM.color = '없음'; CAM.face = null; CAM.hands = []; CAM.tmTop = ''; CAM.tmProbs = {};
   $('camOff').style.display = 'flex'; camMsg('카메라가 꺼져 있어요'); $('camBtn').textContent = '켜기'; $('camBtn').classList.remove('on');
   octx.clearRect(0, 0, 320, 240); updateHandPanel();
 }
-$('camBtn').onclick = () => CAM.stream ? camStop() : camStart();
+$('camBtn').onclick = () => CAM.stream ? camStop() : handStart().catch(() => {});
 $('camSel').onchange = async () => { if (CAM.stream) { camStop(); await camStart(); } };
 $('mirrorChk').onchange = () => { $('camWrap').classList.toggle('mirror', mirrored()); localStorage.setItem('aibot_mirror', mirrored() ? '1' : '0'); };
 
