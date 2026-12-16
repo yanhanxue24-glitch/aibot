@@ -3381,7 +3381,12 @@ const R = {
   async servoNum(m, a) { m = Math.round(Number(m)); if (m >= 1 && m <= 6) await this.servo({ [m]: a }); else logMsg('모듈 번호는 1~6이에요: ' + m); },
   async change(m, d) { await this.servo({ [m]: ang[m - 1] + Number(d) }); },
   async speed(s) { this.check(); await send(shortPkt('S', Number(s))); await sleep(50); },
-  async home() { this.check(); ang.fill(90); showAngles(); await send(shortPkt('H')); await sleep(50); },
+  async home() { // 지금 자세에서 90도까지 천천히 돌아간 뒤 원점복귀 명령 (로봇이 돌아가는 중에 다음 명령이 섞이지 않게)
+    this.check();
+    const far = Math.max(...ang.map(a => Math.abs(a - 90)));
+    if (far > 0) await this.servoSlow({ 1: 90, 2: 90, 3: 90, 4: 90, 5: 90, 6: 90 }, Math.max(0.3, far / 60));
+    ang.fill(90); showAngles(); await send(shortPkt('H')); await sleep(300);
+  },
   async buzz(n) { this.check(); await send(shortPkt('M', Number(n))); await sleep(50); },
   angle(m) { return ang[m - 1]; },
   keyDown(k) { return keysDown.has(k); },
