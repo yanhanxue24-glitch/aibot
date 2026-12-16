@@ -3256,6 +3256,8 @@ function logMsg(t) { const lc = document.getElementById('cLog'); if (lc && lc.cl
 // ----- 연결 (자가 진단 포함) -----
 let rxBytes = 0, rxLast = [], txPk = 0, connInfo = '';
 function rawWrite(b) { return writer ? writer.write(b) : Promise.resolve(); }
+// 창을 닫거나 새로 고칠 때 포트를 놓아 주기 (다음 사람이 바로 연결할 수 있게)
+window.addEventListener('pagehide', () => { try { writer && writer.releaseLock(); } catch (e) {} try { reader && reader.cancel(); } catch (e) {} try { port && port.close(); } catch (e) {} });
 async function openPort(baud) {
   await port.open({ baudRate: baud, dataBits: 8, parity: 'none', stopBits: 1, bufferSize: 4096 });
   writer = port.writable.getWriter();
@@ -3325,7 +3327,11 @@ $('btnConn').onclick = async () => {
     if (ok) say('연결 성공! 반가워요.', true);
   } catch (e) {
     await closePort(); port = null;
-    setConn('연결 실패: ' + e.message);
+    const busy = /open|InvalidState|NetworkError|in use|access/i.test((e.name || '') + ' ' + (e.message || ''));
+    setConn('<span style="color:#E0504F">연결 실패</span><br><span class="small">' + (busy
+      ? '다른 창에서 이 로봇을 쓰고 있을 수 있어요. 열려 있는 실습 도구 창(탭)을 모두 닫고 다시 열어 주세요. 그래도 안 되면 USB를 뺐다가 5초 뒤 다시 꽂아요.'
+      : 'USB를 뺐다가 5초 뒤 다시 꽂고 [로봇 연결하기]를 다시 눌러 주세요.') + '</span>');
+    logMsg('연결 실패: ' + e.name + ' ' + e.message);
   }
   $('btnConn').disabled = false;
 };
