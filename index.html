@@ -3327,7 +3327,7 @@ $('btnConn').onclick = async () => {
     await closePort(); port = null;
     const busy = /open|InvalidState|NetworkError|in use|access/i.test((e.name || '') + ' ' + (e.message || ''));
     setConn('<span style="color:#E0504F">연결 실패</span><br><span class="small">' + (busy
-      ? '다른 프로그램(엔트리 하드웨어 연결 등)이나 다른 창이 이 포트를 쓰고 있을 수 있어요. 그런 프로그램과 다른 실습 도구 창을 닫고, USB를 뺐다가 5초 뒤 다시 꽂은 뒤 다시 연결해 주세요.'
+      ? 'USB를 뺐다가 5초 뒤 다시 꽂고 다시 연결해 주세요. 그래도 안 되면 선생님께 알려 주세요. (장치 관리자에서 로봇 드라이버에 노란 경고가 있으면 드라이버를 다시 설치해야 해요)'
       : 'USB를 뺐다가 5초 뒤 다시 꽂고 [로봇 연결하기]를 다시 눌러 주세요.') + '<br>(오류: ' + e.name + ')</span>');
     logMsg('연결 실패: ' + e.name + ' ' + e.message);
   }
