@@ -3456,7 +3456,23 @@ async function camStart() {
     $('camOff').style.display = 'none'; $('camBtn').textContent = '끄기'; $('camBtn').classList.add('on');
     await listCameras();
     const tr = CAM.stream.getVideoTracks()[0]; const did = tr && tr.getSettings().deviceId; if (did && [...$('camSel').options].some(o => o.value === did)) $('camSel').value = did;
-  } catch (e) { CAM.stream = null; logMsg('카메라를 켜지 못했어요: ' + e.message); camMsg('카메라를 켜지 못했어요<br>카메라 권한을 허용했는지 확인해 주세요'); }
+  } catch (e) {
+    CAM.stream = null;
+    let perm = '';
+    try { perm = (await navigator.permissions.query({ name: 'camera' })).state; } catch (x) {}
+    const n = e.name || '';
+    let why;
+    if (n === 'NotAllowedError' || perm === 'denied')
+      why = '카메라가 <b>차단</b>되어 있어요. 주소창 맨 왼쪽 아이콘(자물쇠 또는 조절 모양) → <b>카메라: 허용</b>으로 바꾸고 <b>새로 고침(F5)</b> 해 주세요.';
+    else if (n === 'NotFoundError' || n === 'OverconstrainedError' || n === 'DevicesNotFoundError')
+      why = '컴퓨터에 연결된 <b>카메라를 찾지 못했어요</b>. 카메라 USB 케이블이 컴퓨터에 꽂혀 있는지 확인하고, 다시 꽂은 뒤 새로 고침(F5) 해 주세요.';
+    else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError')
+      why = '<b>다른 프로그램이나 다른 창</b>이 카메라를 쓰고 있어요. 카메라를 쓰는 프로그램과 다른 실습 도구 창을 닫고 다시 켜 주세요.';
+    else why = '새로 고침(F5) 한 뒤 다시 켜 주세요. 그래도 안 되면 선생님께 알려 주세요.';
+    if (n === 'OverconstrainedError') camSel.value = '';
+    logMsg('카메라를 켜지 못했어요: ' + n + ' ' + e.message + (perm ? ' (권한: ' + perm + ')' : ''));
+    camMsg('카메라를 켜지 못했어요<br><span class="small">' + why + '<br>(오류: ' + (n || '알 수 없음') + ')</span>');
+  }
 }
 function camStop() {
   if (CAM.stream) CAM.stream.getTracks().forEach(t => t.stop());
